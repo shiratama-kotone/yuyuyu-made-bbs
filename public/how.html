@@ -32,9 +32,9 @@
       display:inline-block; font-size:11px; font-weight:700; padding:1px 7px;
       border-radius:3px; color:#fff; white-space:nowrap; vertical-align:middle;
     }
-    .b-admin   { background:#cc0000; }
+    .b-admin   { background:red; }
     .b-summit  { background:darkcyan; }
-    .b-manager { background:#c06000; }
+    .b-manager { background: red; }
     .b-speaker { background:darkorange; }
     .b-all     { background:#666; }
     .role-cards { display:flex; flex-wrap:wrap; gap:10px; margin: 10px 0 16px; }
@@ -149,7 +149,7 @@
   <p>コマンドは内容欄に入力して送信します。実行後、コマンドのメッセージが投稿として残ります。</p>
 
   <details>
-    <summary>📌 投稿削除コマンド</summary>
+    <summary>投稿削除コマンド</summary>
     <div class="inner">
       <h3>/del 番号 [番号...]</h3>
       <p>指定した番号の投稿を削除します。複数指定はスペース区切り。削除された投稿は「削除されました」に書き換えられます（番号は維持）。</p>
@@ -180,7 +180,7 @@
   </details>
 
   <details>
-    <summary>🔒 投稿規制コマンド</summary>
+    <summary>投稿規制コマンド</summary>
     <div class="inner">
       <h3>/NG 言葉 [...]</h3>
       <p>青IDが使えないNGワードを登録します。複数同時登録可。</p>
@@ -229,7 +229,7 @@
   </details>
 
   <details>
-    <summary>👑 権限管理コマンド</summary>
+    <summary>権限管理コマンド</summary>
     <div class="inner">
       <h3>権限昇格: /speaker /manager /summit</h3>
       <p>指定IDに権限を付与します。複数指定可。@は省略可。</p>
@@ -261,7 +261,7 @@
   </details>
 
   <details>
-    <summary>🚫 アカウント停止コマンド</summary>
+    <summary>アカウント停止コマンド</summary>
     <div class="inner">
       <h3>/kill ID [...]</h3>
       <p>指定IDのアカウントを使用停止にします。/revive または再起動まで投稿できなくなります。複数指定可。</p>
@@ -283,7 +283,7 @@
   </details>
 
   <details>
-    <summary>🎨 見た目のカスタマイズコマンド</summary>
+    <summary>見た目のカスタマイズコマンド</summary>
     <div class="inner">
       <h3>/color #カラーコード ID</h3>
       <p>指定IDの名前の色をHEX形式で変更します。#が必要です。</p>
@@ -300,7 +300,7 @@
   </details>
 
   <details>
-    <summary>📋 その他のコマンド</summary>
+    <summary>その他のコマンド</summary>
     <div class="inner">
       <h3>/topic 内容</h3>
       <p>「今の話題」を変更します。複数行可（最大10行）。絵文字コードも使えます。雑談とバトルスタジアムで別々のトピックを管理できます。</p>
@@ -345,8 +345,8 @@
   <p>地震が発生すると、P2P地震情報に基づいて雑談チャンネルに速報が投稿されます（約1分以内）。</p>
   <div class="example">名前: 地震速報
 ID: EQALERT
-2025年8月31日15時30分に岩手県沖で震度4の地震が発生しました。
-マグニチュードは4.2です。
+2026年07月28日16時27分に熊本県熊本地方で震度7の地震が発生しました。
+マグニチュードは7.1です。
 これからも気をつけてください。</div>
 
   <br>
