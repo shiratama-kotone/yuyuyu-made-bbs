@@ -47,7 +47,7 @@
 html { overflow-x: hidden; }
 
 body {
-  font-family: var(--font);
+  font-family: "Hirakaku";
   font-size: var(--font-size);
   background: var(--bg);
   color: var(--text);
