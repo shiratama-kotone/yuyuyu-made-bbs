@@ -37,6 +37,11 @@
   --shadow:      rgba(0,0,0,0.4);
 }
 
+@font-face {
+    font-family: "Hirakaku";
+    src: url("https://github.com/shiratama-kotone/assets/raw/refs/heads/main/HiraKakuProN-W4-AlphaNum-01.woff2") format("woff2");
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { overflow-x: hidden; }

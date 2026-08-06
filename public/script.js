@@ -65,7 +65,7 @@ var Settings = {
     document.documentElement.style.setProperty('--th-text',     textColor);
 
     var fontMap = {
-      mplus:      "'M PLUS 1p', sans-serif",
+      ヒラギノ角ゴ:      "'Hirakaku', sans-serif",
       kosugimaru: "'Kosugi Maru', sans-serif",
       roboto:     "'Roboto', sans-serif",
       sansserif:  "sans-serif",
