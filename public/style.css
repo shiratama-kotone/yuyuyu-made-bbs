@@ -39,7 +39,7 @@
 
 @font-face {
     font-family: "Hirakaku";
-    src: url("https://github.com/shiratama-kotone/assets/raw/refs/heads/main/HiraKakuProN-W4-AlphaNum-01.woff2") format("woff2");
+    src: url("https://cdn.jsdelivr.net/gh/shiratama-kotone/assets@main/HiraKakuProN-W4-AlphaNum-01.woff2") format("woff2");
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
