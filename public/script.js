@@ -32,7 +32,7 @@ function apiEndpoint() { return SERVER_URL + ENDPOINTS[currentServer]; }
 var Settings = {
   defaults: {
     themeColor:    '#7c57c2',
-    font:          'mplus',
+    font:          'Hirakaku',
     fontSize:      '14',
     contrast:      '100',
     brightness:    '100',
@@ -81,7 +81,7 @@ var Settings = {
         document.documentElement.style.setProperty('--font', "'" + customFont + "', sans-serif");
       }).catch(function(){});
     } else {
-      document.documentElement.style.setProperty('--font', fontMap[font] || fontMap.mplus);
+      document.documentElement.style.setProperty('--font', fontMap[font] || fontMap.Hirakaku);
     }
 
     document.documentElement.style.setProperty('--font-size', fontSize + 'px');
@@ -829,7 +829,7 @@ function buildSettingsPanel() {
 
       <label class="settings-label">フォント</label>
       <select id="s-font">
-        <option value="mplus">M PLUS 1p（デフォルト）</option>
+        <option value="Hirakaku">ヒラギノ角ゴ（デフォルト）</option>
         <option value="kosugimaru">Kosugi Maru</option>
         <option value="roboto">Roboto</option>
         <option value="sansserif">Sans Serif</option>
