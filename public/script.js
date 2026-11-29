@@ -228,21 +228,62 @@ function convertEmojis(text) {
 
 function convertImageUrls(text) {
   if (Settings.get('autoImage') !== 'true') return text;
+
   var imageExts = /\.(jpe?g|png|gif|webp|bmp|svg)(\?[^\s<>"]*)?$/i;
   var videoExts = /\.(mp4|webm|ogg|mov)(\?[^\s<>"]*)?$/i;
+
   return text.replace(/<a href="([^"]+)"[^>]*>[^<]+<\/a>/g, function(tag, href) {
-    var ytMatch = href.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+
+    // Spotify
+    var spotifyMatch = href.match(
+      /(?:https?:\/\/)?(?:www\.)?open\.spotify\.com\/(?:intl-[^/]+\/)?(track|playlist)\/([A-Za-z0-9]+)/
+    );
+
+    if (spotifyMatch) {
+      var type = spotifyMatch[1];
+      var id = spotifyMatch[2];
+
+      return '<div class="embed-wrap" style="width:100%;max-width:320px;">' +
+        '<iframe ' +
+        'src="https://open.spotify.com/embed/' + type + '/' + id + '" ' +
+        'width="320" height="180" ' +
+        'allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" ' +
+        'loading="lazy" ' +
+        'style="display:block;width:100%;aspect-ratio:16/9;height:auto;border-radius:12px;border:0;">' +
+        '</iframe></div>';
+    }
+
+    // YouTube
+    var ytMatch = href.match(
+      /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/
+    );
+
     if (ytMatch) {
-      return '<div class="embed-wrap"><iframe src="https://www.youtube.com/embed/' + ytMatch[1] +
-        '" frameborder="0" allowfullscreen loading="lazy" style="width:100%;max-width:480px;height:270px;border-radius:8px;"></iframe></div>';
+      return '<div class="embed-wrap" style="width:100%;max-width:320px;">' +
+        '<iframe src="https://www.youtube.com/embed/' + ytMatch[1] +
+        '" loading="lazy" allowfullscreen ' +
+        'style="display:block;width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;">' +
+        '</iframe></div>';
     }
+
+    // 画像
     if (imageExts.test(href)) {
-      return '<a href="#" class="img-link" data-src="' + escapeHtml(href) + '">' +
-        '<img src="' + escapeHtml(href) + '" alt="画像" class="post-img"></a>';
+      return '<a href="#" class="img-link" data-src="' + escapeHtml(href) +
+        '" style="display:block;width:100%;max-width:320px;">' +
+        '<img src="' + escapeHtml(href) +
+        '" alt="画像" class="post-img" ' +
+        'style="display:block;width:100%;max-width:320px;height:auto;max-height:300px;object-fit:contain;border-radius:8px;">' +
+        '</a>';
     }
+
+    // 動画
     if (videoExts.test(href)) {
-      return '<video src="' + escapeHtml(href) + '" controls style="max-width:100%;max-height:300px;border-radius:8px;display:block;margin:4px 0;"></video>';
+      return '<video src="' + escapeHtml(href) +
+        '" controls loading="lazy" ' +
+        'style="display:block;width:100%;max-width:320px;max-height:300px;height:auto;object-fit:contain;border-radius:8px;margin:4px 0;">' +
+        '</video>';
     }
+
     return tag;
   });
 }
