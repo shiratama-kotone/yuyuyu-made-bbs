@@ -1080,173 +1080,276 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 
+
 (() => {
-  // ===== 設定 =====
+  // ========================================
+  // URL変更通知 設定
+  // ========================================
 
-// 変更前のURLを2つ指定
-const OLD_ORIGINS = [
-  "https://yuyuyu-made-bbs.onrender.com",
-  "https://yuyuyu-made-bbs.netlify.app"
-].map(url => new URL(url).origin);
+  // 変更前のURL（複数指定可能）
+  const OLD_ORIGINS = [
+    "https://yuyuyu-made-bbs.onrender.com",
+    "https://yuyuyu-made-bbs.netlify.app"
+  ].map(url => new URL(url).origin);
 
-// 変更後のURL
-const NEW_ORIGIN = "https://bbs.shiratama-kotone.jp";
+  // 変更後のURL
+  const NEW_ORIGIN = "https://bbs.shiratama-kotone.jp";
 
   // カウントダウン秒数
   const WAIT_SECONDS = 30;
 
-// 旧URLのどちらでもなければ何もしない
-if (!OLD_ORIGINS.includes(location.origin)) return;
+  // ========================================
+  // URL判定
+  // ========================================
 
-  // ===== 表示処理 =====
+  // 旧URLのどちらでもなければ何もしない
+  if (!OLD_ORIGINS.includes(location.origin)) return;
+
+  // 新しいURLを生成（パス・クエリ・ハッシュを維持）
+  const target = new URL(
+    location.pathname + location.search + location.hash,
+    NEW_ORIGIN
+  );
+
+  // ========================================
+  // 表示処理
+  // ========================================
 
   function init() {
-    if (document.getElementById("url-change-notice")) return;
+    if (document.getElementById("url-change-host")) return;
 
-    const newURL = new URL(NEW_URL);
+    // Shadow DOMで既存CSSから完全に分離
+    const host = document.createElement("div");
+    host.id = "url-change-host";
 
-    // 背景を暗くするオーバーレイ
-    const overlay = document.createElement("div");
-    overlay.id = "url-change-overlay";
-
-    Object.assign(overlay.style, {
+    Object.assign(host.style, {
       position: "fixed",
       inset: "0",
-      width: "100%",
-      height: "100%",
-      background: "rgba(0, 0, 0, 0.6)",
-      zIndex: "9998"
+      zIndex: "2147483647"
     });
 
-    overlay.setAttribute("aria-hidden", "true");
+    const shadow = host.attachShadow({ mode: "open" });
 
-    // フローティング通知
-    const notice = document.createElement("section");
-    notice.id = "url-change-notice";
-    notice.className = "card";
+    // ========================================
+    // HTML・CSS
+    // ========================================
 
-    Object.assign(notice.style, {
-      position: "fixed",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
-      zIndex: "9999",
-      width: "min(380px, calc(100vw - 40px))",
-      maxHeight: "calc(100vh - 40px)",
-      overflowY: "auto",
-      boxSizing: "border-box",
-      margin: "0"
-    });
+    shadow.innerHTML = `
+      <style>
+        :host {
+          all: initial;
+          font-family:
+            "M PLUS 1p Regular",
+            "Noto Sans JP",
+            sans-serif;
+        }
 
-    notice.setAttribute("role", "dialog");
-    notice.setAttribute("aria-modal", "true");
-    notice.setAttribute("aria-labelledby", "url-change-title");
+        * {
+          box-sizing: border-box;
+        }
 
-    // HTML
-    notice.innerHTML = `
-      <h2 id="url-change-title">
-        URL変更のお知らせ
-      </h2>
+        dialog {
+          position: fixed;
+          inset: 0;
+          width: min(420px, calc(100vw - 32px));
+          max-width: none;
+          max-height: calc(100dvh - 32px);
+          margin: auto;
+          padding: 24px;
+          overflow: auto;
 
-      <div style="
-        padding: 14px;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        margin: 16px 0;
-        overflow-wrap: anywhere;
-      ">
-        <div style="
-          font-size: 13px;
-          color: var(--muted);
+          border: 1px solid #e5e7eb;
+          border-radius: 16px;
+
+          background: #f7f7fb;
+          color: #555577;
+
+          font-family: inherit;
+          font-size: 15px;
+          line-height: 1.8;
+
+          box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+        }
+
+        dialog::backdrop {
+          background: rgba(0, 0, 0, .6);
+        }
+
+        h2 {
+          margin: 0 0 12px;
+          font-family: "M PLUS 1p Medium", sans-serif;
+          font-size: 22px;
+          line-height: 1.5;
+        }
+
+        p {
+          margin: 12px 0;
+        }
+
+        .urls {
+          padding: 14px;
+          margin: 16px 0;
+
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+
+          overflow-wrap: anywhere;
+          word-break: break-word;
+        }
+
+        .label {
           margin-bottom: 4px;
-        ">
-          変更前
-        </div>
+          color: #6b7280;
+          font-size: 13px;
+        }
 
-        <div style="font-weight: 700;">
-          ${escapeHTML(location.origin)}
-        </div>
+        .url {
+          font-weight: 700;
+          line-height: 1.6;
+        }
 
-        <div style="
+        .arrow {
+          margin: 8px 0;
           text-align: center;
           font-size: 24px;
-          margin: 10px 0;
-        ">
-          ↓
-        </div>
+        }
 
-        <div style="
-          font-size: 13px;
-          color: var(--muted);
-          margin-bottom: 4px;
-        ">
-          変更後
-        </div>
+        .countdown {
+          margin: 16px 0;
+          text-align: center;
+        }
 
-        <div style="font-weight: 700;">
-          ${escapeHTML(newURL.origin)}
-        </div>
-      </div>
+        #count {
+          font-size: 28px;
+          font-weight: 700;
+          font-variant-numeric: tabular-nums;
+        }
 
-      <p style="font-size: 14px; margin-bottom: 12px;">
-        サイトのURLが変更されたよ。
-        新しいURLを利用してね。
-      </p>
-
-      <p style="
-        font-size: 14px;
-        text-align: center;
-        margin-bottom: 14px;
-      ">
-        <strong id="url-change-count"
-          style="font-size: 24px; font-variant-numeric: tabular-nums;">
-          ${WAIT_SECONDS}
-        </strong>
-        秒後に自動で移動するよ。
-      </p>
-
-      <button
-        id="url-change-button"
-        type="button"
-        style="
+        button {
+          display: block;
           width: 100%;
-          box-sizing: border-box;
-        "
-      >
-        新しいサイトへ移動
-      </button>
+          padding: 12px;
+
+          border: none;
+          border-radius: 10px;
+
+          background: #2563eb;
+          color: #ffffff;
+
+          font-family: inherit;
+          font-size: 15px;
+          font-weight: 700;
+
+          cursor: pointer;
+          transition: background .2s;
+        }
+
+        button:hover {
+          background: #1d4ed8;
+        }
+
+        button:focus-visible {
+          outline: 3px solid #8ab4f8;
+          outline-offset: 3px;
+        }
+
+        button:disabled {
+          opacity: .6;
+          cursor: default;
+        }
+
+        @media (prefers-color-scheme: dark) {
+          dialog {
+            background: #161a22;
+            color: #e5e7eb;
+            border-color: #2a2f3a;
+          }
+
+          .urls {
+            background: #0f1115;
+            border-color: #2a2f3a;
+          }
+
+          .label {
+            color: #9ca3af;
+          }
+        }
+
+        @media (max-width: 480px) {
+          dialog {
+            padding: 20px;
+          }
+        }
+      </style>
+
+      <dialog aria-labelledby="notice-title">
+        <h2 id="notice-title">
+          URL変更のお知らせ
+        </h2>
+
+        <div class="urls">
+          <div class="label">
+            変更前
+          </div>
+
+          <div class="url" id="old-url"></div>
+
+          <div class="arrow">
+            ↓
+          </div>
+
+          <div class="label">
+            変更後
+          </div>
+
+          <div class="url" id="new-url"></div>
+        </div>
+
+        <p>
+          サイトのURLが変更されたよ。
+          新しいURLを利用してね。
+        </p>
+
+        <p class="countdown">
+          <span id="count">${WAIT_SECONDS}</span>
+          秒後に自動で移動するよ。
+        </p>
+
+        <button type="button" id="move-button">
+          新しいサイトへ移動
+        </button>
+      </dialog>
     `;
 
-    // HTML内の文字列を安全に表示する
-    function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    }
+    // ========================================
+    // 要素取得
+    // ========================================
 
-    // 背景と通知を追加
-    document.body.appendChild(overlay);
-    document.body.appendChild(notice);
+    const dialog = shadow.querySelector("dialog");
+    const button = shadow.querySelector("#move-button");
+    const count = shadow.querySelector("#count");
 
-    // 背景の操作を禁止
-    for (const element of document.body.children) {
-      if (element !== overlay && element !== notice) {
-        element.inert = true;
-      }
-    }
+    // URL表示
+    shadow.querySelector("#old-url").textContent = location.href;
+    shadow.querySelector("#new-url").textContent = target.href;
 
-    // スクロール禁止
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+    // ========================================
+    // 背景操作禁止・通知表示
+    // ========================================
 
-    // カウントダウン
-    const count = notice.querySelector("#url-change-count");
-    const button = notice.querySelector("#url-change-button");
+    // 閉じる操作を禁止
+    dialog.addEventListener("cancel", event => {
+      event.preventDefault();
+    });
+
+    // モーダル表示
+    // 背景へのクリック・フォーカス・キーボード操作を禁止
+    dialog.showModal();
+
+    // ========================================
+    // カウントダウン・転送
+    // ========================================
 
     const endTime = Date.now() + WAIT_SECONDS * 1000;
 
@@ -1266,7 +1369,7 @@ if (!OLD_ORIGINS.includes(location.origin)) return;
       button.disabled = true;
       button.textContent = "移動中...";
 
-      location.replace(NEW_URL);
+      location.replace(target.href);
     }
 
     // ボタン
@@ -1286,7 +1389,7 @@ if (!OLD_ORIGINS.includes(location.origin)) return;
       }
     }
 
-    // ボタンにフォーカス
+    // フォーカス
     button.focus();
 
     // タイマー開始
@@ -1294,7 +1397,10 @@ if (!OLD_ORIGINS.includes(location.origin)) return;
     timer = setInterval(tick, 250);
   }
 
+  // ========================================
   // DOM読み込み後に実行
+  // ========================================
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, {
       once: true
@@ -1303,4 +1409,3 @@ if (!OLD_ORIGINS.includes(location.origin)) return;
     init();
   }
 })();
-
