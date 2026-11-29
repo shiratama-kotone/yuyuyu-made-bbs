@@ -366,13 +366,15 @@ Content-Type: application/json
 }</pre>
 
   <h3>DMのWebSocketイベント</h3>
-  <p>DM送信時、WebSocketで以下が配信されます（接続中の全クライアント）:</p>
+  <p>DMページはWebSocket接続後、最初にアカウントのトークンで認証します。DMイベントは会話の参加者として認証された接続にだけ配信されます。</p>
+  <pre>const ws = new WebSocket('wss://yuyuyu-made-bbs-server.onrender.com');
+ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: 'あなたのBearer token' }));</pre>
   <pre>{
   "type":    "dm",
   "room_id": "123456789_987654321",
   "message": { ...messageオブジェクト... }
 }</pre>
-  <p>room_idに自分のDM IDが含まれているかチェックして受信を絞り込んでください。</p>
+  <p>サーバー側で参加者を照合して配信するため、受信側でのroom_id確認は表示切替用として利用してください。認証されていない接続にはDMイベントは届きません。</p>
 
   <!-- ========== 統計API ========== -->
   <h2>統計API <code>GET /stats</code></h2>

@@ -142,6 +142,7 @@ var token   = localStorage.getItem('bbs_token') || '';
 var myDmId  = localStorage.getItem('bbs_dm_id') || '';
 var currentPeer = null;
 var ws = null;
+var wsAuthFailed = false;
 
 // ダークモード
 (function(){
@@ -256,11 +257,21 @@ async function sendMessage() {
 
 // WebSocket
 function connectWS() {
+  if (!token) return;
+  wsAuthFailed = false;
   var wsUrl = SERVER.replace(/^https/, 'wss').replace(/^http/, 'ws');
   ws = new WebSocket(wsUrl);
+  ws.onopen = function() {
+    ws.send(JSON.stringify({ type: 'auth', token: token }));
+  };
   ws.onmessage = function(e) {
     try {
       var data = JSON.parse(e.data);
+      if (data.type === 'auth_error') {
+        wsAuthFailed = true;
+        console.error('WebSocket認証失敗:', data.error);
+        return;
+      }
       if (data.type === 'dm' && currentPeer && data.room_id.includes(currentPeer.dm_id)) {
         if (data.message.sender_dm !== myDmId) {
           var el = document.getElementById('messages');
@@ -272,7 +283,7 @@ function connectWS() {
       }
     } catch(err) {}
   };
-  ws.onclose = function() { setTimeout(connectWS, 3000); };
+  ws.onclose = function() { if (!wsAuthFailed) setTimeout(connectWS, 3000); };
 }
 
 // 送信ボタン・Enter
